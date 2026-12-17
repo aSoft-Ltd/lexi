@@ -2,7 +2,7 @@
 import java.lang.System
 
 plugins {
-    id("com.android.library")
+    alias(androidx.plugins.library.multi.platform)
     kotlin("multiplatform")
     kotlin("plugin.serialization")
     id("tz.co.asoft.library")
@@ -10,15 +10,12 @@ plugins {
 
 description = "A kotlin multiplatform solution to logging on the console"
 
-configureAndroid("src/androidMain") {
-    namespace = "tz.co.asoft.lexi.console"
-    defaultConfig {
-        minSdk = 8
-    }
-}
-
 kotlin {
-    if (Targeting.ANDROID) androidTarget { library() }
+    if (Targeting.ANDROID) android {
+        namespace = "tz.co.asoft.lexi.console"
+        minSdk = 8 // because of the coil dependency has this as it's min sdk
+        compileSdk { version = release(androidx.versions.compile.sdk.get().toInt()) }
+    }
     if (Targeting.JVM) jvm { library() }
     if (Targeting.JS) js { library() } //
     if (Targeting.WASM) wasmJs { library() }
@@ -48,12 +45,12 @@ kotlin {
         }
 
         if (Targeting.ANDROID) {
-            val androidUnitTest by getting {
-                dependencies {
-                    implementation(projects.lexiTestAndroid)
-                    implementation(kotlin("test-junit5"))
-                }
-            }
+//            val androidUnitTest by getting {
+//                dependencies {
+//                    implementation(projects.lexiTestAndroid)
+//                    implementation(kotlin("test-junit5"))
+//                }
+//            }
         }
 
         if (Targeting.JVM) jvmTest.dependencies {
